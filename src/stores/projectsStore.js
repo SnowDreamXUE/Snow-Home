@@ -136,7 +136,7 @@ export const useProjectsStore = defineStore('projects', {
             {
                 id: 14,
                 title: '小小修仙挂机机器人',
-                description: 'QQ 群聊游戏「小小修仙」的自动挂机机器人，纯规则驱动不依赖 LLM。支持状态驱动的每日流程、长任务重启恢复、验证码转人工、被动事件处理和坊市监控，WebSocket 断线自动重连',
+                description: 'QQ 群聊游戏「小小修仙」的自动挂机机器人，纯规则驱动不依赖 LLM。支持状态驱动的每日流程、长任务重启恢复、验证码转人工、坊市巡查与药材自动上架，WebSocket 断线自动重连，现由 SnowLuma 版独立维护',
                 technologies: ['Python', 'WebSocket', 'OneBot v11'],
                 category: ['Python'],
                 demoUrl: null,
