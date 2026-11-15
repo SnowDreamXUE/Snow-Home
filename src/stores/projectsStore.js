@@ -142,9 +142,39 @@ export const useProjectsStore = defineStore('projects', {
                 demoUrl: null,
                 codeUrl: 'https://github.com/SnowDreamXUE/xiaoxiaoxiuxian_guaji',
                 featured: false
+            },
+            {
+                id: 15,
+                title: 'NPS.AudioVisualizer',
+                description: 'NotchPeninsula 灵动岛音频频谱插件，5 段频谱带峰值保持效果，支持柱形/双声道两种样式、三档柱宽、多种配色与灵敏度，基于 WASAPI Loopback 实时分析，静音可自动隐藏',
+                technologies: ['C#', '.NET 10', 'WASAPI', 'SkiaSharp'],
+                category: ['C#', 'NPS插件'],
+                demoUrl: null,
+                codeUrl: 'https://github.com/SnowDreamXUE/NPS.AudioVisualizer',
+                featured: false
+            },
+            {
+                id: 16,
+                title: 'NPS.HecateBattery',
+                description: 'NotchPeninsula 灵动岛 HECATE G3 MAX 耳机电量插件，直连 2.4G 接收器的 HID 厂商集合读取电量，按链路标志判定在线状态并自动隐藏，支持三种组件样式与低电量提醒',
+                technologies: ['C#', '.NET 10', 'HID', 'Win32'],
+                category: ['C#', 'NPS插件'],
+                demoUrl: null,
+                codeUrl: 'https://github.com/SnowDreamXUE/NPS.HecateBattery',
+                featured: false
+            },
+            {
+                id: 17,
+                title: 'NPS.NetSpeed',
+                description: 'NotchPeninsula 灵动岛实时网速插件，显示上下行速度，支持五档采样间隔、单网卡统计选择、单位自适应与指数平滑，详情页内置最近 60 个样本折线图',
+                technologies: ['C#', '.NET 10', 'WidgetKit', 'NetworkInterface'],
+                category: ['C#', 'NPS插件'],
+                demoUrl: null,
+                codeUrl: 'https://github.com/SnowDreamXUE/NPS.NetSpeed',
+                featured: false
             }
         ],
-        categories: ['全部', '前端', '后端', 'Hexo', 'Electron', 'Python', 'Chrome扩展'],
+        categories: ['全部', '前端', '后端', 'Hexo', 'Electron', 'Python', 'Chrome扩展', 'C#', 'NPS插件'],
     }),
 
     getters: {
