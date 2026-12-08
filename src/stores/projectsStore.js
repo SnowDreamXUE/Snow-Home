@@ -172,6 +172,16 @@ export const useProjectsStore = defineStore('projects', {
                 demoUrl: null,
                 codeUrl: 'https://github.com/SnowDreamXUE/NPS.NetSpeed',
                 featured: false
+            },
+            {
+                id: 18,
+                title: '小小修仙挂机机器人（LLBot 版）',
+                description: '由 SnowLuma 版迁移到 LLBot 平台的修仙挂机机器人，带账号登录的网页控制台与 MySQL 配置管理。支持状态驱动每日流程、长任务恢复、AI 多 provider 验证码识别、坊市巡查与药材上架，配置版本化保存、敏感信息加密存储',
+                technologies: ['Python', 'FastAPI', 'MySQL', 'OneBot v11', 'SQLAlchemy'],
+                category: ['Python'],
+                demoUrl: null,
+                codeUrl: 'https://github.com/SnowDreamXUE/xiuxian-llbot',
+                featured: false
             }
         ],
         categories: ['全部', '前端', '后端', 'Hexo', 'Electron', 'Python', 'Chrome扩展', 'C#', 'NPS插件'],
