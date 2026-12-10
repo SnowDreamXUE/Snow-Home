@@ -85,30 +85,14 @@ export default {
       count: 0
     })
 
-    // 依次尝试的数据源：同源代理（CF Pages / EdgeOne Pages 部署时生效）
-    // → jsDelivr 国内可达镜像 → GitHub raw 直连兜底
-    const heatmapSources = [
-      '/api/github-heatmap',
-      'https://cdn.jsdelivr.net/gh/SnowDreamXUE/GitHub-stats-data@main/commit-heatmap.json',
-      'https://raw.githubusercontent.com/SnowDreamXUE/GitHub-stats-data/refs/heads/main/commit-heatmap.json'
-    ]
-
     const fetchHeatmapData = async () => {
       try {
         loading.value = true
-        for (const source of heatmapSources) {
-          try {
-            const response = await fetch(source)
-            // GitHub Pages 上 /api/* 会回退成 HTML 页面，通过 content-type 识别并跳过
-            const contentType = response.headers.get('content-type') || ''
-            if (!response.ok || contentType.includes('text/html')) continue
-            heatmapData.value = await response.json()
-            return
-          } catch (error) {
-            // 当前源失败，尝试下一个
-          }
-        }
-        console.error('Failed to fetch heatmap data: all sources failed')
+        const response = await fetch('https://raw.githubusercontent.com/SnowDreamXUE/GitHub-stats-data/refs/heads/main/commit-heatmap.json')
+        const data = await response.json()
+        heatmapData.value = data
+      } catch (error) {
+        console.error('Failed to fetch heatmap data:', error)
       } finally {
         loading.value = false
       }
