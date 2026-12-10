@@ -55,6 +55,10 @@
     <div v-else class="error-state">
       <i class="fas fa-exclamation-triangle"></i>
       <span>无法加载GitHub提交数据</span>
+      <button class="retry-button" @click="fetchHeatmapData">
+        <i class="fas fa-redo"></i>
+        <span>重试</span>
+      </button>
     </div>
 
     <div
@@ -85,17 +89,35 @@ export default {
       count: 0
     })
 
+    // 优先走同源边缘函数代理，失败时回退 jsDelivr CDN 直连
+    const HEATMAP_SOURCES = [
+      '/api/github-heatmap',
+      'https://cdn.jsdelivr.net/gh/SnowDreamXUE/GitHub-stats-data@main/commit-heatmap.json',
+    ]
+
     const fetchHeatmapData = async () => {
-      try {
-        loading.value = true
-        const response = await fetch('https://raw.githubusercontent.com/SnowDreamXUE/GitHub-stats-data/refs/heads/main/commit-heatmap.json')
-        const data = await response.json()
-        heatmapData.value = data
-      } catch (error) {
-        console.error('Failed to fetch heatmap data:', error)
-      } finally {
-        loading.value = false
+      loading.value = true
+      heatmapData.value = null
+      let lastError = null
+
+      for (const source of HEATMAP_SOURCES) {
+        try {
+          const response = await fetch(source)
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`)
+          }
+          heatmapData.value = await response.json()
+          lastError = null
+          break
+        } catch (error) {
+          lastError = error
+        }
       }
+
+      if (lastError) {
+        console.error('Failed to fetch heatmap data:', lastError)
+      }
+      loading.value = false
     }
 
     const weeks = computed(() => {
@@ -164,6 +186,7 @@ export default {
       loading,
       weeks,
       tooltip,
+      fetchHeatmapData,
       formatDate,
       showTooltip,
       hideTooltip
@@ -380,6 +403,25 @@ export default {
   font-size: 2.5rem;
   color: #ff6b6b;
   opacity: 0.8;
+}
+
+.retry-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgba(140, 158, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(140, 158, 255, 0.1);
+  color: var(--primary-color, #8c9eff);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.retry-button:hover {
+  background: rgba(140, 158, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(140, 158, 255, 0.25);
 }
 
 .heatmap-tooltip {

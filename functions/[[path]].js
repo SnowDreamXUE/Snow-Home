@@ -11,9 +11,54 @@
 //     根级 catch-all 会拦截除 / 外的所有请求（含静态资源），需通过 fetch 子请求
 //     命中边缘缓存或回源获取静态资源（官方文档：函数子请求访问节点缓存/回源）
 
+// GitHub 热力图数据代理：浏览器端直连 raw.githubusercontent.com 在大陆网络下不可达，
+// 由边缘节点（Cloudflare / EdgeOne 均在海外可达 GitHub）代为抓取并回源给前端
+const HEATMAP_UPSTREAMS = [
+  'https://raw.githubusercontent.com/SnowDreamXUE/GitHub-stats-data/refs/heads/main/commit-heatmap.json',
+  'https://cdn.jsdelivr.net/gh/SnowDreamXUE/GitHub-stats-data@main/commit-heatmap.json',
+];
+
+async function handleHeatmapProxy() {
+  let upstream = null;
+  for (const upstreamUrl of HEATMAP_UPSTREAMS) {
+    try {
+      const response = await fetch(upstreamUrl);
+      if (response.ok) {
+        upstream = response;
+        break;
+      }
+    } catch (error) {
+      // 当前源失败，尝试下一个备用源
+    }
+  }
+
+  if (!upstream) {
+    return new Response(JSON.stringify({ error: 'heatmap upstream unavailable' }), {
+      status: 502,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      // 浏览器端短缓存 + 边缘节点长缓存，降低回源频率
+      'cache-control': 'public, max-age=300, s-maxage=3600',
+    },
+  });
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const pathname = url.pathname;
+
+  if (pathname === '/api/github-heatmap') {
+    return handleHeatmapProxy();
+  }
 
   const staticFileExtensions = /\.(js|css|png|jpg|jpeg|gif|svg|ico|json|woff|woff2|ttf|eot|webp|mp4|webm|pdf|txt|xml)$/i;
   const isStaticFile = staticFileExtensions.test(pathname);
